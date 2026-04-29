@@ -1,0 +1,41 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes # AOF persistence — survives restarts
+    restart: unless-stopped
+
+  # open-webui:
+  #   image: ghcr.io/open-webui/open-webui:main
+  #   container_name: open-webui
+  #   ports:
+  #     - "3000:8080"
+  #   volumes:
+  #     - open_webui_data:/app/backend/data
+  #   environment:
+  #     # Point Open WebUI at your RAG API instead of OpenAI
+  #     - OPENAI_API_BASE_URL=http://host.docker.internal:8000/v1
+  #     - OPENAI_API_KEY=dummy          # required field — any non-empty string works
+  #     - WEBUI_AUTH=false              # disable login for local dev (set true in prod)
+  #   extra_hosts:
+  #     - "host.docker.internal:host-gateway"   # lets the container reach localhost:8000
+  #   restart: unless-stopped
+
+volumes:
+  qdrant_storage:
+  redis_data:
+  # open_webui_data:
